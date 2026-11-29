@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com/">
   <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&family=Exo+2:wght@900&family=Rajdhani:wght@600&family=Kaushan+Script&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
   <style>
@@ -916,8 +916,10 @@ body {
 <style>
 #login-overlay{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 20%,#1a1405 0%,#050505 70%);display:flex;align-items:center;justify-content:center;padding:20px}
 #login-overlay.hidden{display:none}
-.login-box{width:100%;max-width:380px;background:var(--bg-card);border:1px solid var(--gold-dim);border-radius:14px;padding:32px 28px;box-shadow:0 0 40px var(--gold-glow);text-align:center}
+.login-box{width:100%;max-width:460px;background:var(--bg-card);border:1px solid var(--gold-dim);border-radius:14px;padding:32px 28px;box-shadow:0 0 40px var(--gold-glow);text-align:center}
 .login-box h1{font-family:'Orbitron',sans-serif;color:var(--gold);font-size:1.3rem;letter-spacing:2px;margin:0 0 4px}
+.login-logo{margin:0 0 10px;line-height:0;letter-spacing:0;font-size:0}
+.login-logo svg{display:block;width:100%;height:auto}
 .login-box p.sub{color:var(--text-muted);font-size:.8rem;margin:0 0 22px}
 .login-box input{width:100%;box-sizing:border-box;background:var(--bg-elevated);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:8px;font-size:.95rem;margin-bottom:12px;font-family:inherit}
 .login-box input:focus{outline:none;border-color:var(--gold)}
@@ -927,7 +929,83 @@ body {
 </style>
 <div id="login-overlay">
   <form class="login-box" id="login-form" autocomplete="on">
-    <h1>GOUZOIL ROXWOOD</h1>
+    <h1 class="login-logo" aria-label="GOUZOIL ROXWOOD">
+<svg viewBox="100 28 1000 790" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Gouzoil Roxwood">
+<defs>
+<linearGradient id="gz-gold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#fff2b0"></stop>
+<stop offset="0.35" stop-color="#f6c744"></stop>
+<stop offset="0.72" stop-color="#c98d10"></stop>
+<stop offset="1" stop-color="#f3cf63"></stop>
+</linearGradient>
+<linearGradient id="gz-goldH" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#a86f0a"></stop>
+<stop offset="0.5" stop-color="#ffe07a"></stop>
+<stop offset="1" stop-color="#c98d10"></stop>
+</linearGradient>
+<linearGradient id="gz-silver" gradientUnits="userSpaceOnUse" x1="0" y1="420" x2="0" y2="560">
+<stop offset="0" stop-color="#ffffff"></stop>
+<stop offset="0.45" stop-color="#c3c7cb"></stop>
+<stop offset="0.75" stop-color="#8d9298"></stop>
+<stop offset="1" stop-color="#d8dbde"></stop>
+</linearGradient>
+<linearGradient id="gz-silverH" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#8d9298"></stop>
+<stop offset="1" stop-color="#ffffff"></stop>
+</linearGradient>
+<linearGradient id="gz-lineL" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#f6c744" stop-opacity="0"></stop>
+<stop offset="1" stop-color="#f6c744"></stop>
+</linearGradient>
+<linearGradient id="gz-lineR" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#f6c744"></stop>
+<stop offset="1" stop-color="#f6c744" stop-opacity="0"></stop>
+</linearGradient>
+<radialGradient id="gz-glow" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#f6c744" stop-opacity="0.22"></stop>
+<stop offset="1" stop-color="#f6c744" stop-opacity="0"></stop>
+</radialGradient>
+</defs>
+
+
+<circle cx="600" cy="230" r="330" fill="url(#gz-glow)"></circle>
+
+<ellipse cx="600" cy="250" rx="310" ry="60" fill="none" stroke="#000000" stroke-width="26" transform="rotate(-20 600 250)"></ellipse>
+<ellipse cx="600" cy="250" rx="310" ry="60" fill="none" stroke="url(#gz-goldH)" stroke-width="13" transform="rotate(-20 600 250)"></ellipse>
+
+<path d="M236 358 C 330 302 450 288 562 308 C 442 302 340 324 236 358 Z" fill="url(#gz-silverH)" stroke="#000000" stroke-width="5" stroke-linejoin="round"></path>
+
+<path d="M600 62 C 600 62 500 170 500 245 C 500 300 545 337 600 337 C 655 337 700 300 700 245 C 700 170 600 62 600 62 Z" fill="url(#gz-gold)" stroke="#000000" stroke-width="10" stroke-linejoin="round"></path>
+<path d="M618 138 C 618 138 548 214 548 262 C 548 298 576 320 608 320 C 640 320 668 298 668 262 C 668 214 618 138 618 138 Z" fill="#0a0a0a"></path>
+<path d="M586 228 C 560 258 560 300 598 308" fill="none" stroke="url(#gz-gold)" stroke-width="7" stroke-linecap="round"></path>
+<path d="M642 214 C 654 232 658 246 657 260" fill="none" stroke="#ffe9a0" stroke-width="4" stroke-linecap="round" opacity="0.7"></path>
+<path d="M560 190 C 540 220 534 250 540 280" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round" opacity="0.35"></path>
+
+<g transform="translate(0 560) skewX(-10) translate(0 -560)">
+<text x="137" y="569" font-size="200" textLength="530" lengthAdjust="spacingAndGlyphs" fill="#000000" stroke="#000000" stroke-width="16" stroke-linejoin="round" style="font-family: 'Exo 2', sans-serif; font-weight: 900">GOUZ</text>
+<text x="843" y="569" font-size="200" textLength="210" lengthAdjust="spacingAndGlyphs" fill="#000000" stroke="#000000" stroke-width="16" stroke-linejoin="round" style="font-family: 'Exo 2', sans-serif; font-weight: 900">IL</text>
+<rect x="679" y="429" width="150" height="140" rx="40" fill="#000000" stroke="#000000" stroke-width="16" stroke-linejoin="round"></rect>
+
+<text x="130" y="560" font-size="200" textLength="530" lengthAdjust="spacingAndGlyphs" fill="url(#gz-silver)" stroke="#000000" stroke-width="14" stroke-linejoin="round" paint-order="stroke" style="font-family: 'Exo 2', sans-serif; font-weight: 900">GOUZ</text>
+<text x="836" y="560" font-size="200" textLength="210" lengthAdjust="spacingAndGlyphs" fill="url(#gz-silver)" stroke="#000000" stroke-width="14" stroke-linejoin="round" paint-order="stroke" style="font-family: 'Exo 2', sans-serif; font-weight: 900">IL</text>
+
+<rect x="672" y="420" width="150" height="140" rx="40" fill="url(#gz-gold)" stroke="#000000" stroke-width="14" stroke-linejoin="round" paint-order="stroke"></rect>
+<rect x="698" y="446" width="98" height="88" rx="28" fill="#0a0a0a"></rect>
+<path d="M747 452 C 747 452 721 484 721 501 C 721 516 733 526 747 526 C 761 526 773 516 773 501 C 773 484 747 452 747 452 Z" fill="#0a0a0a" stroke="#f6c744" stroke-width="5" stroke-linejoin="round"></path>
+<path d="M737 494 C 733 503 735 512 742 515" fill="none" stroke="#f6c744" stroke-width="3" stroke-linecap="round"></path>
+</g>
+
+<text x="170" y="634" font-size="40" textLength="860" lengthAdjust="spacing" fill="#d9dcdf" style="font-family: Rajdhani, sans-serif; font-weight: 600">RAFFINAGE <tspan fill="#f6c744">•</tspan> PRODUCTION <tspan fill="#f6c744">•</tspan> ESSENCE</text>
+
+<rect x="110" y="689" width="290" height="3" fill="url(#gz-lineL)"></rect>
+<rect x="785" y="689" width="290" height="3" fill="url(#gz-lineR)"></rect>
+<polygon points="420,664 790,664 764,718 394,718" fill="url(#gz-gold)" stroke="#000000" stroke-width="8" stroke-linejoin="round" paint-order="stroke"></polygon>
+<text x="442" y="704" font-size="42" textLength="300" lengthAdjust="spacing" fill="#0a0a0a" style="font-family: Orbitron, sans-serif; font-weight: 900">ROXWOOD</text>
+
+<text x="600" y="780" text-anchor="middle" font-size="42" fill="#e8eaec" style="font-family: 'Kaushan Script', cursive">L’énergie qui fait avancer Roxwood</text>
+<path d="M340 798 C 480 810 720 810 860 796" fill="none" stroke="#f6c744" stroke-width="3" stroke-linecap="round" opacity="0.8"></path>
+</svg>
+    </h1>
     <p class="sub">Espace de gestion — accès réservé</p>
     <input id="login-id" type="text" name="username" placeholder="Identifiant" autocomplete="username" autocapitalize="none" required>
     <input id="login-pw" type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required>
@@ -970,6 +1048,9 @@ body {
         </button>
         <button class="nav-item active" data-page="compta">
           <span class="icon">📊</span> Comptabilité
+        </button>
+        <button class="nav-item" data-page="admin" id="nav-admin" style="display:none">
+          <span class="icon">🔑</span> Comptes (admin)
         </button>
       </nav>
       <div class="sidebar-footer">
@@ -1321,6 +1402,36 @@ body {
       </section>
 
       <!-- COMPTABILITÉ -->
+      <section id="page-admin" class="page">
+        <div class="page-header">
+          <h2>Gestion des comptes</h2>
+        </div>
+        <div class="card form-card">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Identifiant</label>
+              <input type="text" id="adm-id" placeholder="ex : marc" autocapitalize="none" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label>Mot de passe (6 caractères min.)</label>
+              <input type="text" id="adm-pw" placeholder="mot de passe" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label>Droits</label>
+              <select id="adm-role"><option value="">Utilisateur</option><option value="admin">Administrateur</option></select>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="adm-create" onclick="adminCreate()">+ Créer le compte</button>
+          <p style="font-size:.75rem;color:var(--text-muted);margin-top:10px">Aucun email n'est envoyé : le compte est actif immédiatement. La personne se connecte avec l'identifiant et ce mot de passe.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Identifiant</th><th>Droits</th><th>Dernière connexion</th><th>Actions</th></tr></thead>
+            <tbody id="adm-list"><tr><td colspan="4">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
       <section id="page-compta" class="page active">
         <div class="page-header">
           <h2>Comptabilité — Entrées / Sorties</h2>
@@ -2149,7 +2260,8 @@ document.querySelectorAll('.nav-item').forEach(btn => {
       produits: 'Produits vendus',
       paie: 'Calcul de la paie',
       fiches: 'Fiches de paie',
-      compta: 'Comptabilité'
+      compta: 'Comptabilité',
+      admin: 'Gestion des comptes'
     };
     document.getElementById('page-title').textContent = titles[page] || page;
     refreshAll();
@@ -3367,8 +3479,76 @@ async function pullRemote() {
   } catch (e) { console.warn('pullRemote', e); }
 }
 
+
+// ---------- Administration des comptes ----------
+let IS_ADMIN = false;
+function admEsc(t) { return String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function adminCall(body) {
+  const { data, error } = await sb.functions.invoke('admin-users', { body });
+  if (error) {
+    let msg = error.message || 'Erreur';
+    try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch (e) {}
+    throw new Error(msg);
+  }
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+async function adminLoad() {
+  const tb = document.getElementById('adm-list');
+  try {
+    const d = await adminCall({ action: 'list' });
+    const me = (await sb.auth.getSession()).data.session?.user?.id;
+    tb.innerHTML = d.users.map(u => {
+      const last = u.last_sign_in_at ? new Date(u.last_sign_in_at).toLocaleString('fr-FR') : '—';
+      const name = admEsc(String(u.email || '').replace('@' + LOGIN_DOMAIN, ''));
+      return '<tr><td>' + name + (u.id === me ? ' <small>(toi)</small>' : '') + '</td><td>' + (u.role === 'admin' ? 'Administrateur' : 'Utilisateur') +
+        '</td><td>' + last + '</td><td>' +
+        '<button class="btn btn-ghost btn-sm" onclick="adminPassword(\'' + u.id + '\')">Changer le mot de passe</button> ' +
+        (u.id === me ? '' : '<button class="btn btn-ghost btn-sm" onclick="adminDelete(\'' + u.id + '\',\'' + name.replace(/'/g, '') + '\')">Supprimer</button>') +
+        '</td></tr>';
+    }).join('') || '<tr><td colspan="4">Aucun compte</td></tr>';
+  } catch (e) {
+    tb.innerHTML = '<tr><td colspan="4" style="color:var(--red)">' + admEsc(e.message) + '<br><small>Vérifie que la fonction « admin-users » est bien déployée dans Supabase.</small></td></tr>';
+  }
+}
+
+async function adminCreate() {
+  const id = document.getElementById('adm-id').value.trim();
+  const pw = document.getElementById('adm-pw').value;
+  const role = document.getElementById('adm-role').value;
+  if (!id || !pw) { showToast('Identifiant et mot de passe requis', 'err'); return; }
+  const btn = document.getElementById('adm-create'); btn.disabled = true;
+  try {
+    await adminCall({ action: 'create', identifiant: id, password: pw, admin: role === 'admin' });
+    showToast('Compte créé : ' + id, 'ok');
+    document.getElementById('adm-id').value = ''; document.getElementById('adm-pw').value = '';
+    adminLoad();
+  } catch (e) { showToast(e.message, 'err'); }
+  btn.disabled = false;
+}
+
+async function adminPassword(id) {
+  const pw = prompt('Nouveau mot de passe (6 caractères minimum) :');
+  if (!pw) return;
+  try { await adminCall({ action: 'password', id, password: pw }); showToast('Mot de passe changé', 'ok'); }
+  catch (e) { showToast(e.message, 'err'); }
+}
+
+async function adminDelete(id, name) {
+  if (!confirm('Supprimer le compte « ' + name + ' » ?')) return;
+  try { await adminCall({ action: 'delete', id }); showToast('Compte supprimé', 'ok'); adminLoad(); }
+  catch (e) { showToast(e.message, 'err'); }
+}
+
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest && ev.target.closest('[data-page="admin"]');
+  if (b && IS_ADMIN) adminLoad();
+});
+
 // ---------- Connexion ----------
-function idToEmail(id) { return String(id).trim().toLowerCase().replace(/\s+/g, '') + '@' + LOGIN_DOMAIN; }
+function idToEmail(id) { const v = String(id).trim().toLowerCase().replace(/\s+/g, ''); return v.indexOf('@') >= 0 ? v : v + '@' + LOGIN_DOMAIN; }
 
 async function logout() {
   try { await _syncChain; } catch (e) {}
@@ -3382,6 +3562,8 @@ async function enterApp(session) {
   _appStarted = true;
   const ui = document.getElementById('user-info');
   if (ui) ui.textContent = '👤 ' + String(session.user.email || '').replace('@' + LOGIN_DOMAIN, '');
+  IS_ADMIN = (session.user.app_metadata || {}).role === 'admin';
+  if (IS_ADMIN) { const na = document.getElementById('nav-admin'); if (na) na.style.display = ''; }
   document.getElementById('login-overlay').classList.add('hidden');
   await startApp();
   setInterval(pullRemote, 60000);
