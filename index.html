@@ -6,8 +6,10 @@
   <title>GOUZOIL ROXWOOD — Gestion</title>
   <link rel="preconnect" href="https://fonts.googleapis.com/">
   <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
-  <link href="./GOUZOIL ROXWOOD — Gestion_files/css2" rel="stylesheet">
-  <script src="./GOUZOIL ROXWOOD — Gestion_files/jspdf.umd.min.js.téléchargement"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <style>
 :root {
   --bg: #050505;
@@ -911,6 +913,29 @@ body {
   </style>
 </head>
 <body>
+<style>
+#login-overlay{position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 20%,#1a1405 0%,#050505 70%);display:flex;align-items:center;justify-content:center;padding:20px}
+#login-overlay.hidden{display:none}
+.login-box{width:100%;max-width:380px;background:var(--bg-card);border:1px solid var(--gold-dim);border-radius:14px;padding:32px 28px;box-shadow:0 0 40px var(--gold-glow);text-align:center}
+.login-box h1{font-family:'Orbitron',sans-serif;color:var(--gold);font-size:1.3rem;letter-spacing:2px;margin:0 0 4px}
+.login-box p.sub{color:var(--text-muted);font-size:.8rem;margin:0 0 22px}
+.login-box input{width:100%;box-sizing:border-box;background:var(--bg-elevated);border:1px solid var(--border);color:var(--text);padding:12px 14px;border-radius:8px;font-size:.95rem;margin-bottom:12px;font-family:inherit}
+.login-box input:focus{outline:none;border-color:var(--gold)}
+.login-box button{width:100%;background:var(--gold);color:#000;border:0;border-radius:8px;padding:12px;font-weight:700;font-size:.95rem;cursor:pointer;font-family:inherit}
+.login-box button:disabled{opacity:.6;cursor:wait}
+#login-err{color:var(--red);font-size:.8rem;min-height:1.1em;margin:0 0 10px}
+</style>
+<div id="login-overlay">
+  <form class="login-box" id="login-form" autocomplete="on">
+    <h1>GOUZOIL ROXWOOD</h1>
+    <p class="sub">Espace de gestion — accès réservé</p>
+    <input id="login-id" type="text" name="username" placeholder="Identifiant" autocomplete="username" autocapitalize="none" required>
+    <input id="login-pw" type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required>
+    <p id="login-err"></p>
+    <button type="submit" id="login-btn">Se connecter</button>
+  </form>
+</div>
+
   <div class="app">
     <!-- Sidebar -->
     <aside class="sidebar">
@@ -950,13 +975,14 @@ body {
       <div class="sidebar-footer">
         <p class="tagline">L'énergie qui fait avancer Roxwood</p>
         <p class="address">573 Guernsey Street, Roxwood</p>
-        <p id="storage-info" style="font-size:0.65rem;color:#666;margin-top:8px">0 o · 3 paies · 7 ops · IDB</p>
+        <p id="storage-info" style="font-size:0.65rem;color:#666;margin-top:8px">Connexion…</p>
         <button type="button" class="btn btn-ghost btn-sm" style="margin-top:6px;width:100%;font-size:0.7rem" onclick="exportData()">Exporter JSON</button>
         <label class="btn btn-ghost btn-sm" style="margin-top:4px;width:100%;font-size:0.7rem;text-align:center;cursor:pointer;display:block;box-sizing:border-box">
           Importer JSON
           <input type="file" accept="application/json,.json" style="display:none" onchange="if(this.files[0])importData(this.files[0]);this.value='';">
         </label>
-        <button type="button" class="btn btn-ghost btn-sm" style="margin-top:4px;width:100%;font-size:0.7rem" onclick="clearAllData()">Réinitialiser</button>
+        <p id="user-info" style="font-size:0.65rem;color:#888;margin-top:10px"></p>
+        <button type="button" class="btn btn-ghost btn-sm" style="margin-top:4px;width:100%;font-size:0.7rem" onclick="logout()">Se déconnecter</button>
       </div>
     </aside>
 
@@ -3197,8 +3223,197 @@ function refreshAll() {
   updateStorageIndicator();
 }
 
-// ---------- Init ----------
+
+// =====================================================================
+//  STOCKAGE EN LIGNE (Supabase) — remplace le stockage local
+// =====================================================================
+const SUPABASE_URL = 'https://eskyckprppjfzxfztdtz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_5yJbjWv_FyaQythMk6qmXA_r85IzOm9';   // <-- clé "anon public" (Settings > API Keys)
+const LOGIN_DOMAIN = 'gouzoil.local';
+
+let sb = null;
+let _remote = {};          // table -> { id: json }
+let _syncTimer = null;
+let _syncChain = Promise.resolve();
+let _syncError = null;
+let _lastSync = null;
+let _dirty = false;
+
+const TABLES = {
+  membres:  { to: x => ({ id: x.id, nom: x.nom, grade: x.grade, statut: x.statut }),
+              from: r => ({ id: r.id, nom: r.nom, grade: r.grade, statut: r.statut }) },
+  produits: { to: x => ({ id: x.id, nom: x.nom, prix: +x.prix || 0, description: x.desc || '' }),
+              from: r => ({ id: r.id, nom: r.nom, prix: Number(r.prix) || 0, desc: r.description || '' }) },
+  paies:    { to: x => ({ id: x.id, date: x.date, employe_id: x.employeId, employe_nom: x.employeNom || '', grade: x.grade || '',
+                          produit_id: x.produitId, produit_nom: x.produitNom || '', qte: +x.qte || 0, montant: +x.montant || 0, periode: x.periode || '' }),
+              from: r => ({ id: r.id, date: r.date, employeId: r.employe_id, employeNom: r.employe_nom, grade: r.grade,
+                            produitId: r.produit_id, produitNom: r.produit_nom, qte: Number(r.qte) || 0, montant: Number(r.montant) || 0, periode: r.periode }) },
+  compta:   { to: x => ({ id: x.id, date: x.date, type: x.type, libelle: x.libelle || '', categorie: x.categorie || '', montant: +x.montant || 0 }),
+              from: r => ({ id: r.id, date: r.date, type: r.type, libelle: r.libelle, categorie: r.categorie, montant: Number(r.montant) || 0 }) },
+  contrats: { to: x => ({ id: x.id, ref: x.ref || '', employe_id: x.employeId, employe_nom: x.employeNom || '', type: x.type || '', grade: x.grade || '',
+                          debut: x.debut || '', fin: x.fin || '', statut: x.statut || '', remu: x.remu || '', notes: x.notes || '' }),
+              from: r => ({ id: r.id, ref: r.ref, employeId: r.employe_id, employeNom: r.employe_nom, type: r.type, grade: r.grade,
+                            debut: r.debut || '', fin: r.fin || '', statut: r.statut, remu: r.remu || '', notes: r.notes || '' }) }
+};
+
+function initSupabase() {
+  if (sb) return sb;
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true }
+  });
+  return sb;
+}
+
+async function fetchAll(table) {
+  const out = [];
+  const step = 1000;
+  for (let from = 0; ; from += step) {
+    const { data, error } = await sb.from(table).select('*').order('id').range(from, from + step - 1);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < step) break;
+  }
+  return out;
+}
+
+async function loadState() {
+  const next = {};
+  _remote = {};
+  for (const t of Object.keys(TABLES)) {
+    const rows = await fetchAll(t);
+    next[t] = rows.map(TABLES[t].from);
+    _remote[t] = {};
+    rows.forEach(r => { _remote[t][r.id] = JSON.stringify(TABLES[t].to(TABLES[t].from(r))); });
+  }
+  state = next;
+  _dirty = false;
+  _lastSync = new Date();
+  _syncError = null;
+}
+
+function seedData() { /* pas de données de démo en ligne */ }
+
+function saveState() {
+  _dirty = true;
+  updateStorageIndicator();
+  clearTimeout(_syncTimer);
+  _syncTimer = setTimeout(() => { _syncChain = _syncChain.then(doSync, doSync); }, 400);
+  return true;
+}
+
+async function doSync() {
+  try {
+    for (const t of Object.keys(TABLES)) {
+      const conv = TABLES[t].to;
+      const cur = {};
+      (state[t] || []).forEach(x => { if (x && x.id) cur[x.id] = conv(x); });
+      const rem = _remote[t] || (_remote[t] = {});
+      const toUp = [];
+      for (const id in cur) {
+        const j = JSON.stringify(cur[id]);
+        if (rem[id] !== j) toUp.push(cur[id]);
+      }
+      const toDel = Object.keys(rem).filter(id => !(id in cur));
+      for (let i = 0; i < toUp.length; i += 500) {
+        const chunk = toUp.slice(i, i + 500);
+        const { error } = await sb.from(t).upsert(chunk);
+        if (error) throw error;
+        chunk.forEach(r => { rem[r.id] = JSON.stringify(r); });
+      }
+      for (let i = 0; i < toDel.length; i += 100) {
+        const chunk = toDel.slice(i, i + 100);
+        const { error } = await sb.from(t).delete().in('id', chunk);
+        if (error) throw error;
+        chunk.forEach(id => { delete rem[id]; });
+      }
+    }
+    _syncError = null;
+    _lastSync = new Date();
+    _dirty = false;
+  } catch (e) {
+    console.error('Sync error', e);
+    _syncError = e.message || String(e);
+    showToast('Sauvegarde en ligne échouée : ' + _syncError, 'err');
+    // nouvelle tentative
+    clearTimeout(_syncTimer);
+    _syncTimer = setTimeout(() => { _syncChain = _syncChain.then(doSync, doSync); }, 5000);
+  }
+  updateStorageIndicator();
+}
+
+function updateStorageIndicator() {
+  const el = document.getElementById('storage-info');
+  if (!el) return;
+  const n = (state.paies || []).length, o = (state.compta || []).length;
+  let st;
+  if (_syncError) st = '⚠ erreur de sauvegarde';
+  else if (_dirty) st = '⏳ sauvegarde…';
+  else if (_lastSync) st = '✔ en ligne ' + String(_lastSync.getHours()).padStart(2, '0') + ':' + String(_lastSync.getMinutes()).padStart(2, '0');
+  else st = 'Connexion…';
+  el.textContent = n + ' paies · ' + o + ' ops · ' + st;
+}
+
+async function clearAllData() { showToast('Désactivé en version en ligne', 'err'); }
+
+// Rafraîchit depuis le serveur (données modifiées par un collègue)
+async function pullRemote() {
+  if (_dirty || !sb) return;
+  if (document.querySelector('.modal-overlay.open, .modal-overlay.active, .overlay.open')) return;
+  try {
+    await _syncChain;
+    if (_dirty) return;
+    await loadState();
+    refreshAll();
+  } catch (e) { console.warn('pullRemote', e); }
+}
+
+// ---------- Connexion ----------
+function idToEmail(id) { return String(id).trim().toLowerCase().replace(/\s+/g, '') + '@' + LOGIN_DOMAIN; }
+
+async function logout() {
+  try { await _syncChain; } catch (e) {}
+  try { await sb.auth.signOut(); } catch (e) {}
+  location.reload();
+}
+
+let _appStarted = false;
+async function enterApp(session) {
+  if (_appStarted) return;
+  _appStarted = true;
+  const ui = document.getElementById('user-info');
+  if (ui) ui.textContent = '👤 ' + String(session.user.email || '').replace('@' + LOGIN_DOMAIN, '');
+  document.getElementById('login-overlay').classList.add('hidden');
+  await startApp();
+  setInterval(pullRemote, 60000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pullRemote(); });
+}
+
 async function initApp() {
+  const err = document.getElementById('login-err');
+  const btn = document.getElementById('login-btn');
+  if (!window.supabase || SUPABASE_ANON_KEY.indexOf('COLLE_ICI') === 0) {
+    err.textContent = !window.supabase ? 'Impossible de charger Supabase (connexion internet ?)' : 'Clé Supabase non configurée dans index.html';
+    return;
+  }
+  initSupabase();
+  document.getElementById('login-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    err.textContent = '';
+    btn.disabled = true; btn.textContent = 'Connexion…';
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: idToEmail(document.getElementById('login-id').value),
+      password: document.getElementById('login-pw').value
+    });
+    btn.disabled = false; btn.textContent = 'Se connecter';
+    if (error) { err.textContent = 'Identifiant ou mot de passe incorrect.'; return; }
+    enterApp(data.session);
+  });
+  const { data } = await sb.auth.getSession();
+  if (data && data.session) enterApp(data.session);
+}
+
+// ---------- Init ----------
+async function startApp() {
   try {
     await loadState();
     if (!Array.isArray(state.membres)) state.membres = [];
